@@ -1,7 +1,23 @@
+using DAEDALUS07.Core.Grid;
+
 namespace DAEDALUS07.Core.Generation.Templates;
 
 public static class ModuleLibrary
 {
+    public static SubnetNodeType ParseTile(char ch)
+    {
+        return ch switch
+        {
+            '.' => SubnetNodeType.Floor,
+            'O' => SubnetNodeType.Pillar,
+            '░' => SubnetNodeType.LowCover,
+            'T' => SubnetNodeType.ServerTerminal,
+            '≡' => SubnetNodeType.CatwalkFloor,
+            '=' => SubnetNodeType.Stairs,
+            _   => SubnetNodeType.Void
+        };
+    }
+    
     public const int ModuleSize = 20;
 
     private static readonly string[] EmptyModule = Enumerable.Repeat(new string(' ', ModuleSize), ModuleSize).ToArray();

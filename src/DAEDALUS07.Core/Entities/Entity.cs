@@ -4,8 +4,8 @@ namespace DAEDALUS07.Core.Entities;
 
 public class Entity
 {
-    public int x { get; set; }
-    public int y { get; set; }
+    public int X { get; set; }
+    public int Y { get; set; }
     public string Name { get; }
     public char Glyph { get; set; } 
     public int MaxIntegrity { get; set; } 
@@ -16,11 +16,11 @@ public class Entity
 
     public bool TryMove(int dx, int dy, SubnetGrid grid)
     {
-        int targetX = x + dx;
-        int targetY = y + dy;
+        int targetX = X + dx;
+        int targetY = Y + dy;
 
-        int currentFeetY = y + (Size - 1);
-        var currentNode = grid[x, currentFeetY];
+        int currentFeetY = Y + (Size - 1);
+        var currentNode = grid[X, currentFeetY];
         int feetY = targetY + (Size - 1);
 
         for (int cx = 0; cx < Size; cx++)
@@ -40,8 +40,8 @@ public class Entity
                 return false;
         }
 
-        x = targetX;
-        y = targetY;
+        X = targetX;
+        Y = targetY;
 
         var landedNode = grid[targetX, feetY];
         if (landedNode.Type != SubnetNodeType.Stairs)
@@ -54,8 +54,8 @@ public class Entity
     
     public Entity(int x, int y, string name, char glyph = '@', int maxIntegrity = 100, int size = 1) 
     {
-        this.x = x;
-        this.y = y;
+        this.X = x;
+        this.Y = y;
         Name = name;
         Glyph = glyph;
         MaxIntegrity = maxIntegrity;

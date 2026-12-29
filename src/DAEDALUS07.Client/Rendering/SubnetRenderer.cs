@@ -5,7 +5,6 @@ using DAEDALUS07.Core.Fov;
 using DAEDALUS07.Core.Generation;
 using SadConsole;
 using DAEDALUS07.Core.Grid;
-using DAEDALUS07.Core.Systems;
 using Microsoft.Xna.Framework.Input;
 using SadRogue.Primitives;
 using Mouse = SadConsole.Input.Mouse;
@@ -16,7 +15,6 @@ public class SubnetRenderer : ScreenSurface
 {
     private readonly SubnetGrid _grid;
     private readonly ShadowcastFov _fov = new();
-    private readonly TurnManager _turnManager = new();
     private readonly List<Enemy> _enemies;
     private readonly ScreenSurface _playerSurface;
     private readonly List<Room> _rooms;
@@ -31,7 +29,7 @@ public class SubnetRenderer : ScreenSurface
 
     private int _lastCellX, _lastCellY;
     
-    const float lerpSpeed = 25f;
+    const float LerpSpeed = 25f;
     
     
     private readonly CameraController _cameraController;
@@ -39,7 +37,7 @@ public class SubnetRenderer : ScreenSurface
     private readonly GhostTrailEffect _ghostTrailEffect;
     private readonly RoomDecryptionEffect _decryptionEffect = new();
 
-    public SubnetRenderer(SubnetGrid grid, Entity player, List<Enemy> enemies, List<Room> rooms, IFont font16x16) : base(116,90, grid.Width, grid.Height)
+    public SubnetRenderer(SubnetGrid grid, Entity player, List<Enemy> enemies, List<Room> rooms, IFont font16X16) : base(116,90, grid.Width, grid.Height)
     {
         _grid = grid;
         _rooms = rooms;
@@ -55,16 +53,16 @@ public class SubnetRenderer : ScreenSurface
         int maxPixelX = (_grid.Width - Surface.ViewWidth) * FontSize.X;                                                                                                                                                              
         int maxPixelY = (_grid.Height - Surface.ViewHeight) * FontSize.Y;
         
-        _visualPlayerX = player.x * FontSize.X;
-        _visualPlayerY = player.y * FontSize.Y;
+        _visualPlayerX = player.X * FontSize.X;
+        _visualPlayerY = player.Y * FontSize.Y;
 
-        _cameraController = new CameraController(Math.Clamp(player.x * FontSize.X - (Surface.ViewWidth / 2f * FontSize.X), 0, maxPixelX), Math.Clamp(player.y * FontSize.Y - (Surface.ViewHeight / 2f * FontSize.Y), 0, maxPixelY), this);
+        _cameraController = new CameraController(Math.Clamp(player.X * FontSize.X - (Surface.ViewWidth / 2f * FontSize.X), 0, maxPixelX), Math.Clamp(player.Y * FontSize.Y - (Surface.ViewHeight / 2f * FontSize.Y), 0, maxPixelY), this);
         
-        _ghostTrailEffect = new GhostTrailEffect(this, font16x16);
+        _ghostTrailEffect = new GhostTrailEffect(this, font16X16);
 
         _playerSurface = new ScreenSurface(1, 1)
         {
-            Font = font16x16,
+            Font = font16X16,
             UsePixelPositioning = true
         };
         _playerSurface.Surface.SetGlyph(0, 0, '@', Theme.Current.Player, Color.Transparent);
@@ -73,41 +71,6 @@ public class SubnetRenderer : ScreenSurface
         UpdateFov();
         Render();
     }
-
-    private float GetIntensity(int x, int y)
-    {
-        float centerX = _player.x + (_player.Size / 2f);
-        float centerY = _player.y + (_player.Size / 2f);
-
-        float dPlayerX = x - centerX;
-        float dPlayerY = y - centerY;
-        float distance = MathF.Sqrt(dPlayerX * dPlayerX + dPlayerY * dPlayerY);
-        
-        float playerlight = 1f - Math.Clamp(distance / FovRadius, 0f, 1f);
-
-        float lampLight = 0f;
-        foreach (var room in  _rooms)
-        {
-            foreach (var light in room.Lights)
-            {
-                if (light.IsActive)
-                {
-                    float dLightX = x - light.X;
-                    float dLightY = y - light.Y;
-                    float distSq = dLightX * dLightX + dLightY * dLightY;
-                    float radiusSq = light.Radius * light.Radius;
-                            
-                    if (distSq >= radiusSq) continue;
-                            
-                    float dist = MathF.Sqrt(distSq);
-                    float falloff = 1f - (dist / light.Radius);
-                    lampLight += falloff * falloff;
-                }
-            }
-        }
-        float totalLight = Math.Clamp(playerlight + lampLight, 0f, 1f);
-        return totalLight;
-    }
     
     private Color GetLightColor(int x, int y)
     {
@@ -115,8 +78,8 @@ public class SubnetRenderer : ScreenSurface
 
         if (_grid[x, y].IsSight)
         {
-            float centerX = _player.x + (_player.Size / 2f);
-            float centerY = _player.y + (_player.Size / 2f);
+            float centerX = _player.X + (_player.Size / 2f);
+            float centerY = _player.Y + (_player.Size / 2f);
             float dx = x - centerX, dy = y - centerY;
             float dist = MathF.Sqrt(dx * dx + dy * dy);
 
@@ -132,7 +95,7 @@ public class SubnetRenderer : ScreenSurface
         foreach (var room in _rooms)
         {
             
-            if (!room.IsActive && !room.IsCleared) continue;
+            if (room is { IsActive: false, IsCleared: false }) continue;
 
             
             if (!room.Contains(x, y))
@@ -175,10 +138,7 @@ public class SubnetRenderer : ScreenSurface
         return new Color(finalR, finalG, finalB);
     }
 
-    public CameraController CameraController
-    {
-        get { return _cameraController; }
-    }
+    public CameraController CameraController => _cameraController;
 
     public override void Update(TimeSpan delta)
     {
@@ -191,15 +151,15 @@ public class SubnetRenderer : ScreenSurface
         if (_decryptionEffect.IsActive)
         {
             Render();
-            _decryptionEffect.Update(delta, _grid, this, () => Render());
+            _decryptionEffect.Update(delta, _grid, this, Render);
         }
         
         if (_playerMovementController.Update(delta, _player, _grid, _ghostTrailEffect))
         {
             UpdateFov();
-            var currentRoom = _rooms.FirstOrDefault(r => r.Contains(_player.x, _player.y));
+            var currentRoom = _rooms.FirstOrDefault(r => r.Contains(_player.X, _player.Y));
             
-            if (currentRoom != null && !currentRoom.IsCleared && !currentRoom.IsActive)
+            if (currentRoom is { IsCleared: false, IsActive: false })
             {
                 currentRoom.IsActive = true;
                 foreach (var (dx, dy) in currentRoom.Doors)
@@ -207,20 +167,19 @@ public class SubnetRenderer : ScreenSurface
                     _grid[dx, dy] = new SubnetNode(SubnetNodeType.LaserBarrier);
                 }
             }
-            _turnManager.ExecuteTurn(_player,_enemies,_grid);
             
-            if (currentRoom != null && currentRoom.IsActive && currentRoom.Enemies.All(e => !e.IsAlive))
+            if (currentRoom is { IsActive: true } && currentRoom.Enemies.All(e => !e.IsAlive))
             {
                 currentRoom.IsActive = false;
                 currentRoom.IsCleared = true;
 
-                _decryptionEffect.Trigger(currentRoom, _player.x, _player.y);
+                _decryptionEffect.Trigger(currentRoom, _player.X, _player.Y);
             }
             Render();
         }
         
-        GamePadState pad = Microsoft.Xna.Framework.Input.GamePad.GetState(Microsoft.Xna.Framework.PlayerIndex.One);
-        Mouse mouse = SadConsole.GameHost.Instance.Mouse; 
+        GamePadState pad = GamePad.GetState(Microsoft.Xna.Framework.PlayerIndex.One);
+        Mouse mouse = GameHost.Instance.Mouse; 
         
         int playerPixelX = (int)Math.Round(_visualPlayerX);
         int playerPixelY = (int)Math.Round(_visualPlayerY);
@@ -241,10 +200,10 @@ public class SubnetRenderer : ScreenSurface
         Surface.ViewPosition = new Point(cellX, cellY);
         Position = new Point(-subPixelX, -subPixelY);
 
-        int targetX = _player.x * FontSize.X;
-        int targetY = _player.y * FontSize.Y;
+        int targetX = _player.X * FontSize.X;
+        int targetY = _player.Y * FontSize.Y;
         
-        float t = (float)Math.Min(1.0, lerpSpeed * delta.TotalSeconds);
+        float t = (float)Math.Min(1.0, LerpSpeed * delta.TotalSeconds);
         
         _visualPlayerX += (targetX - _visualPlayerX) * t;
         _visualPlayerY += (targetY - _visualPlayerY) * t;
@@ -258,12 +217,12 @@ public class SubnetRenderer : ScreenSurface
     
     private void UpdateFov()
     {
-        _fov.Compute(_grid, _player.x, _player.y + (_player.Size - 1), FovRadius);
+        _fov.Compute(_grid, _player.X, _player.Y + (_player.Size - 1), FovRadius);
 
-        int startX = Math.Max(0, _player.x - FovRadius);
-        int endX = Math.Min(_grid.Width, _player.x + FovRadius + 1);
-        int startY = Math.Max(0, _player.y - FovRadius);
-        int endY = Math.Min(_grid.Height, _player.y + FovRadius + 1);
+        int startX = Math.Max(0, _player.X - FovRadius);
+        int endX = Math.Min(_grid.Width, _player.X + FovRadius + 1);
+        int startY = Math.Max(0, _player.Y - FovRadius);
+        int endY = Math.Min(_grid.Height, _player.Y + FovRadius + 1);
 
         for (int x = startX; x < endX; x++)
         {
@@ -365,7 +324,7 @@ public class SubnetRenderer : ScreenSurface
                 
                 if (node.Type == SubnetNodeType.LaserBarrier)
                 {
-                    foreground = Color.Crimson;;
+                    foreground = Color.Crimson;
                 }
                 else if (node.Type is SubnetNodeType.Floor or SubnetNodeType.CatwalkFloor)
                 {
@@ -402,8 +361,8 @@ public class SubnetRenderer : ScreenSurface
         foreach (var enemy in  _enemies)
         {
             if(!enemy.IsAlive) continue;
-            if(!_grid[enemy.x,enemy.y].IsSight) continue;
-            Surface.SetGlyph(enemy.x, enemy.y, enemy.Glyph, Theme.Current.Enemy, Color.Black);
+            if(!_grid[enemy.X,enemy.Y].IsSight) continue;
+            Surface.SetGlyph(enemy.X, enemy.Y, enemy.Glyph, Theme.Current.Enemy, Color.Black);
         }
         
         IsDirty = true;

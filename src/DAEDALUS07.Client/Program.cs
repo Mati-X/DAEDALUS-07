@@ -21,7 +21,7 @@
     void Startup(object? sender, GameHost host)
     {
         var customFont = host.LoadFont("Fonts/IBM16x16.font");
-        var font8x8 = host.LoadFont("Fonts/IBM8x8.font");
+        var font8X8 = host.LoadFont("Fonts/IBM8x8.font");
         Theme.Load("Themes/default.json");
         GameHost.Instance.DefaultFont = customFont;
 
@@ -38,7 +38,7 @@
                                                                                                                                                                                                                                 
         SubnetRenderer renderer = new(grid, player,enemies, rooms, customFont);                                                                                                                                                                             
         renderer.Position = new Point(0, 0);                                                                                                                                                                                     
-        renderer.Font = font8x8;                                                                                                                                                                                              
+        renderer.Font = font8X8;                                                                                                                                                                                              
         root.Children.Add(renderer);                                                                                                                                                                                             
         
         SadConsole.Console cyberdeckHud = new SadConsole.Console(23, 45);                                                                                                                                                                              

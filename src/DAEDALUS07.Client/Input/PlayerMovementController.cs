@@ -39,14 +39,14 @@ public class PlayerMovementController
 
         
         bool dashTriggered = SadConsole.GameHost.Instance.Mouse.RightClicked ||
-                             (pad.IsConnected && pad.Buttons.B == ButtonState.Pressed);
+                             pad is { IsConnected: true, Buttons.B: ButtonState.Pressed };
 
         if (dashTriggered && _currentDashCooldown <= 0f && (moveX != 0 || moveY != 0))
         {
             _currentDashCooldown = _dashCooldown;
 
-            int startX = player.x;
-            int startY = player.y;
+            int startX = player.X;
+            int startY = player.Y;
             List<(int x, int y)> trailPositions = [];
 
             for (int step = 1; step <= DashDistance; step++)
@@ -54,7 +54,7 @@ public class PlayerMovementController
                 if (!player.TryMove(moveX, moveY, grid))
                     break;
 
-                trailPositions.Add((player.x, player.y));
+                trailPositions.Add((player.X, player.Y));
             }
 
             if (trailPositions.Count > 0 && ghostTrail != null)

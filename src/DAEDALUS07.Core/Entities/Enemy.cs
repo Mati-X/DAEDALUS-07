@@ -19,15 +19,15 @@ public class Enemy : Entity
     
     public virtual void TakeTurn(Entity player, SubnetGrid grid)
     {
-        float distance = MathF.Sqrt(MathF.Pow(player.x - x, 2) + MathF.Pow(player.y - y, 2));
-        bool canSeePlayer = grid[x, y].IsSight && distance <= VisionRadius;
+        float distance = MathF.Sqrt(MathF.Pow(player.X - X, 2) + MathF.Pow(player.Y - Y, 2));
+        bool canSeePlayer = grid[X, Y].IsSight && distance <= VisionRadius;
         
         if (!canSeePlayer) return;
         
         for (int m = 0; m < MovesPerTurn; m++)
         {
-            int distX = Math.Max(0, Math.Max(player.x - (x + Size - 1), x - (player.x + player.Size - 1)));
-            int distY = Math.Max(0, Math.Max(player.y - (y + Size - 1), y - (player.y + player.Size - 1)));
+            int distX = Math.Max(0, Math.Max(player.X - (X + Size - 1), X - (player.X + player.Size - 1)));
+            int distY = Math.Max(0, Math.Max(player.Y - (Y + Size - 1), Y - (player.Y + player.Size - 1)));
 
             if (distX <= AttackRadius && distY <= AttackRadius)
             {
@@ -35,8 +35,8 @@ public class Enemy : Entity
                 break;
             }
             
-            int stepX = Math.Sign(player.x - x);
-            int stepY = Math.Sign(player.y - y);
+            int stepX = Math.Sign(player.X - X);
+            int stepY = Math.Sign(player.Y - Y);
             
             if (TryMove(stepX,stepY,grid)) continue;
             if (stepX != 0 && TryMove(stepX,0,grid)) continue;

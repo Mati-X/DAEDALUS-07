@@ -9,7 +9,7 @@ namespace DAEDALUS07.Core.Generation;
 public class BspDungeonGenerator
 
 {
-    const int roomMargin = 4;
+    const int RoomMargin = 4;
     
     public static void CreateHorizontalTunnel(SubnetGrid grid, int xStart, int xEnd, int y)
     {
@@ -135,7 +135,7 @@ public class BspDungeonGenerator
         }
     }
     
-    private static bool isInteriorTile(SubnetNodeType nodeType)
+    private static bool IsInteriorTile(SubnetNodeType nodeType)
     {
         return nodeType is SubnetNodeType.Floor 
             or SubnetNodeType.CatwalkFloor 
@@ -152,14 +152,7 @@ public class BspDungeonGenerator
         {
             for (int y = 0; y < grid.Height; y++)
             {
-                bool isInterior = grid[x, y].Type is SubnetNodeType.Floor 
-                    or SubnetNodeType.CatwalkFloor 
-                    or SubnetNodeType.Stairs 
-                    or SubnetNodeType.LowCover 
-                    or SubnetNodeType.Pillar 
-                    or SubnetNodeType.ServerTerminal;
-
-                if (isInterior)
+                if (IsInteriorTile(grid[x, y].Type))
                     floors.Add((x, y));
                 else
                     grid[x, y] = new SubnetNode(SubnetNodeType.Void);
@@ -173,7 +166,7 @@ public class BspDungeonGenerator
                 for (int dy = -3; dy <= 1; dy++)
                 {
                     int wx = fx + dx, wy = fy + dy;
-                    if (!grid.IsInBounds(wx, wy) || isInteriorTile(grid[wx, wy].Type)) continue;
+                    if (!grid.IsInBounds(wx, wy) || IsInteriorTile(grid[wx, wy].Type)) continue;
                     grid[wx, wy] = new SubnetNode(SubnetNodeType.WallRoof);
                 }
             }
@@ -186,7 +179,7 @@ public class BspDungeonGenerator
                 for (int dy = -2; dy <= 0; dy++)
                 {
                     int wx = fx + dx, wy = fy + dy;
-                    if (!grid.IsInBounds(wx, wy) || isInteriorTile(grid[wx, wy].Type)) continue;
+                    if (!grid.IsInBounds(wx, wy) || IsInteriorTile(grid[wx, wy].Type)) continue;
                     grid[wx, wy] = new SubnetNode(SubnetNodeType.WallFront);
                 }
             }
@@ -215,16 +208,7 @@ public class BspDungeonGenerator
                             char ch = variant[vy][vx];
                             int gx = baseX + vx, gy = baseY + vy;
 
-                            SubnetNodeType type = ch switch
-                            {
-                                '.' => SubnetNodeType.Floor,
-                                'O' => SubnetNodeType.Pillar,
-                                '░' => SubnetNodeType.LowCover,
-                                'T' => SubnetNodeType.ServerTerminal,
-                                '≡' => SubnetNodeType.CatwalkFloor,
-                                '=' => SubnetNodeType.Stairs,
-                                _   => SubnetNodeType.Void
-                            };
+                            SubnetNodeType type = ModuleLibrary.ParseTile(ch);
 
                             if (type != SubnetNodeType.Void)
                             {
@@ -269,8 +253,8 @@ public class BspDungeonGenerator
                     : (i == leaves.Count - 1 ? RoomType.BossVault : RoomType.Combat);
 
                 var template = TemplateLibrary.GetRandomTemplate(roomType, 
-                    leaf.Bounds.Width - roomMargin * 2, 
-                    leaf.Bounds.Height - roomMargin * 2, 
+                    leaf.Bounds.Width - RoomMargin * 2, 
+                    leaf.Bounds.Height - RoomMargin * 2, 
                     random);
 
                 int roomX = leaf.Bounds.X + (leaf.Bounds.Width - template.Width) / 2;
@@ -311,10 +295,6 @@ public class BspDungeonGenerator
            
             
             List<Enemy> enemies = [];
-            foreach (var room in rooms.Where(r => r.Type != RoomType.Spawn))
-            {
-                var (ex, ey) = GetRandomPointInRoom(room, random);
-            }   
 
             ConnectNodes(grid, root, random);
             DetectDoors(grid, rooms);
