@@ -1,4 +1,5 @@
-﻿ using DAEDALUS07.Client.Rendering;
+﻿ using DAEDALUS07.Client.Hud;
+ using DAEDALUS07.Client.Rendering;
  using DAEDALUS07.Core.Entities;
  using DAEDALUS07.Core.Generation;
  using DAEDALUS07.Core.Grid;
@@ -39,17 +40,10 @@
         SubnetRenderer renderer = new(grid, player,enemies, rooms, customFont);                                                                                                                                                                             
         renderer.Position = new Point(0, 0);                                                                                                                                                                                     
         renderer.Font = font8X8;                                                                                                                                                                                              
-        root.Children.Add(renderer);                                                                                                                                                                                             
-        
-        SadConsole.Console cyberdeckHud = new SadConsole.Console(23, 45);                                                                                                                                                                              
-        cyberdeckHud.Position = new Point(57, 0);                                                                                                                                                                                
-        cyberdeckHud.Font = customFont;                                                                                                                                                                                         
-        cyberdeckHud.Surface.DrawBox(new Rectangle(0, 0, 23, 45), ShapeParameters.CreateStyledBox(                                                                                                                                                                              
-            ICellSurface.ConnectedLineThin,                                                                                                                                                                                          
-            new ColoredGlyph(Color.DarkSlateGray, Color.Black)                                                                                                                                                                       
-        ));                                                                                    
-        cyberdeckHud.Surface.Print(2, 0, " [CYBERDECK] ", Color.Yellow);                                                                                                                                                         
-        root.Children.Add(cyberdeckHud);             
+        root.Children.Add(renderer);
+
+        HudController cyberdeckHudController = new HudController(23,45, customFont);
+        root.Children.Add(cyberdeckHudController);             
         
         var graphics = (Microsoft.Xna.Framework.GraphicsDeviceManager)                                                                                                                                                               
             SadConsole.Game.Instance.MonoGameInstance.Services.GetService(typeof(Microsoft.Xna.Framework.IGraphicsDeviceManager))!;                                                                                                   
