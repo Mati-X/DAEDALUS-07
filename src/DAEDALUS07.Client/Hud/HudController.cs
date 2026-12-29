@@ -7,13 +7,14 @@ public class HudController : SadConsole.Console
 {
     private IHudMenu? _currentMenu;
     private IHudMenu? _lastMenu;
+    public bool IsPaused => _currentMenu is PauseMenu;
     public HudController(int width, int height, IFont font) : base(width, height)
     {
         Position = new Point(57, 0);
         Font = font;
         SetMenu(new GameMenu());
-    }
-
+    }   
+    
     public void SetMenu(IHudMenu menu)
     {
         _currentMenu = menu;

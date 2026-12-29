@@ -35,14 +35,14 @@
 
     ;                                                                                                                                                                        
                                                                                                                                                                                                                                
-        ScreenObject root = new ScreenObject();                                                                                                                                                                                  
-                                                                                                                                                                                                                                
-        SubnetRenderer renderer = new(grid, player,enemies, rooms, customFont);                                                                                                                                                                             
+        ScreenObject root = new ScreenObject();
+        
+        HudController cyberdeckHudController = new HudController(23,45, customFont);
+        SubnetRenderer renderer = new(grid, player,enemies, rooms, customFont, () => cyberdeckHudController.IsPaused);                                                                                                                                                                             
         renderer.Position = new Point(0, 0);                                                                                                                                                                                     
         renderer.Font = font8X8;                                                                                                                                                                                              
         root.Children.Add(renderer);
 
-        HudController cyberdeckHudController = new HudController(23,45, customFont);
         root.Children.Add(cyberdeckHudController);             
         
         var graphics = (Microsoft.Xna.Framework.GraphicsDeviceManager)                                                                                                                                                               

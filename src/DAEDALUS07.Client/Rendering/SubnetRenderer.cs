@@ -37,7 +37,9 @@ public class SubnetRenderer : ScreenSurface
     private readonly GhostTrailEffect _ghostTrailEffect;
     private readonly RoomDecryptionEffect _decryptionEffect = new();
 
-    public SubnetRenderer(SubnetGrid grid, Entity player, List<Enemy> enemies, List<Room> rooms, IFont font16X16) : base(116,90, grid.Width, grid.Height)
+    
+    private readonly Func<bool> _isPaused;
+    public SubnetRenderer(SubnetGrid grid, Entity player, List<Enemy> enemies, List<Room> rooms, IFont font16X16, Func<bool> isPaused) : base(116,90, grid.Width, grid.Height)
     {
         _grid = grid;
         _rooms = rooms;
@@ -61,12 +63,16 @@ public class SubnetRenderer : ScreenSurface
         _ghostTrailEffect = new GhostTrailEffect(this, font16X16);
 
         _playerSurface = new ScreenSurface(1, 1)
+        
         {
             Font = font16X16,
             UsePixelPositioning = true
         };
         _playerSurface.Surface.SetGlyph(0, 0, '@', Theme.Current.Player, Color.Transparent);
         Children.Add(_playerSurface);
+        
+        
+        _isPaused = isPaused;
         
         UpdateFov();
         Render();
@@ -147,6 +153,12 @@ public class SubnetRenderer : ScreenSurface
             _firstFrame = false;
             Render();
         }
+
+        if (_isPaused())
+        {
+            
+            return;
+        };
         
         if (_decryptionEffect.IsActive)
         {
